@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0a1628"/>
+<title>Pusat Kesihatan UiTM — Attendance</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0a1628;
+  --surface:  #111f38;
+  --border:   rgba(255,255,255,.09);
+  --text:     #f0f4ff;
+  --muted:    rgba(240,244,255,.45);
+  --acc:      #1a3c8f;
+  --acc2:     #2952c4;
+  --green:    #10b981;
+  --green-dk: #065f46;
+  --amber:    #f59e0b;
+  --amber-dk: #78350f;
+  --red:      #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* background orbs */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .18;
+  pointer-events: none;
+  z-index: 0;
+}
+.orb1 { width: 320px; height: 320px; background: #1a3c8f; top: -80px; right: -80px; }
+.orb2 { width: 260px; height: 260px; background: #10b981; bottom: 60px; left: -80px; }
+
+.page {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 36px;
+}
+
+/* ── Header ── */
+.header {
+  padding: 52px 0 32px;
+  text-align: center;
+}
+
+.logo-ring {
+  width: 64px; height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--acc2), #0f2a6e);
+  border: 1px solid rgba(255,255,255,.12);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  box-shadow: 0 8px 32px rgba(26,60,143,.4);
+}
+
+.logo-ring svg { width: 30px; height: 30px; color: #fff; }
+
+.org-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.app-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -.02em;
+}
+
+/* ── Time display ── */
+.time-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.time-block .time {
+  font-family: 'DM Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+
+.time-block .date-str {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.live-dot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 500;
+}
+
+.live-dot::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.8); }
+}
+
+/* ── Instruction ── */
+.instruction {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.instruction .label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.instruction .sub {
+  font-size: 11px;
+  color: rgba(240,244,255,.3);
+  margin-top: 4px;
+}
+
+/* ── Action buttons ── */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.action-btn {
+  position: relative;
+  width: 100%;
+  border: none;
+  border-radius: 18px;
+  padding: 22px 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: transform .15s, box-shadow .15s;
+  overflow: hidden;
+  text-align: left;
+  font-family: 'Sora', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-btn:active { transform: scale(.97); }
+
+.btn-in {
+  background: linear-gradient(135deg, #064e35 0%, #065f46 100%);
+  border: 1px solid rgba(16,185,129,.25);
+  box-shadow: 0 8px 32px rgba(16,185,129,.15);
+}
+
+.btn-in:hover {
+  box-shadow: 0 12px 40px rgba(16,185,129,.25);
+}
+
+.btn-out {
+  background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+  border: 1px solid rgba(245,158,11,.25);
+  box-shadow: 0 8px 32px rgba(245,158,11,.12);
+}
+
+.btn-out:hover {
+  box-shadow: 0 12px 40px rgba(245,158,11,.22);
+}
+
+/* shimmer overlay */
+.action-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.06) 50%, transparent 60%);
+  transform: translateX(-100%);
+  transition: transform .5s;
+}
+
+.action-btn:hover::after { transform: translateX(100%); }
+
+.btn-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-in .btn-icon  { background: rgba(16,185,129,.2); }
+.btn-out .btn-icon { background: rgba(245,158,11,.2); }
+
+.btn-icon svg { width: 24px; height: 24px; }
+.btn-in  .btn-icon svg { color: var(--green); }
+.btn-out .btn-icon svg { color: var(--amber); }
+
+.btn-text { flex: 1; }
+
+.btn-text .action-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.btn-in  .action-name { color: #6ee7b7; }
+.btn-out .action-name { color: #fcd34d; }
+
+.btn-text .action-hint {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: .6;
+  color: #fff;
+}
+
+.btn-arrow {
+  color: rgba(255,255,255,.3);
+  flex-shrink: 0;
+}
+
+.btn-arrow svg { width: 20px; height: 20px; }
+
+/* ── Toast notification ── */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 100;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  max-width: calc(100vw - 40px);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: rgba(16,185,129,.35); }
+.toast.error   { border-color: rgba(239,68,68,.35); }
+
+.toast-icon { font-size: 18px; flex-shrink: 0; }
+.toast-msg  { color: var(--text); }
+.toast-sub  { font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+
+/* ── Status history ── */
+.history-wrap {
+  margin-top: auto;
+}
+
+.history-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideIn .3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.h-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.h-dot.in  { background: var(--green); }
+.h-dot.out { background: var(--amber); }
+
+.h-action {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.h-action.in  { color: #6ee7b7; }
+.h-action.out { color: #fcd34d; }
+
+.h-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.empty-history {
+  text-align: center;
+  padding: 16px;
+  font-size: 12px;
+  color: rgba(240,244,255,.2);
+}
+
+/* ── Loading state ── */
+.btn-loading {
+  pointer-events: none;
+  opacity: .7;
+}
+
+.spinner-inline {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-ring">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+      </svg>
+    </div>
+    <div class="org-name">UiTM Shah Alam</div>
+    <div class="app-title">Pusat Kesihatan</div>
+  </div>
+
+  <!-- Live time -->
+  <div class="time-card">
+    <div class="time-block">
+      <div class="time" id="clock">--:--:--</div>
+      <div class="date-str" id="date-str">Loading...</div>
+    </div>
+    <div class="live-dot">Live</div>
+  </div>
+
+  <!-- Instruction -->
+  <div class="instruction">
+    <div class="label">Select your attendance action</div>
+    <div class="sub">Then look at the camera to register</div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="actions">
+    <button class="action-btn btn-in" id="btn-in" onclick="sendMode('Clock In')">
+      <div class="btn-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+        </svg>
+      </div>
+      <div class="btn-text">
+        <div class="action-name">Clock In</div>
+        <div class="action-hint">Start your shift</div>
+      </div>
+      <div class="btn-arrow">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </div>
+    </button>
+
+    <button class="action-btn btn-out" id="btn-out" onclick="sendMode('Clock Out')">
+      <div class="btn-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </div>
+      <div class="btn-text">
+        <div class="action-name">Clock Out</div>
+        <div class="action-hint">End your shift</div>
+      </div>
+      <div class="btn-arrow">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <!-- History -->
+  <div class="history-wrap">
+    <div class="history-title">Session history</div>
+    <div class="history-list" id="history-list">
+      <div class="empty-history">No actions yet this session</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✓</span>
+  <div>
+    <div class="toast-msg" id="toast-msg">Done</div>
+    <div class="toast-sub" id="toast-sub"></div>
+  </div>
+</div>
+
+<script>
+// ── Config — change this to your laptop IP ──────────────────────────────────
+const LAPTOP_IP = window.location.hostname !== 'localhost'
+  ? window.location.hostname
+  : '172.20.10.2';  // ← replace with your laptop IP if opening on phone
+
+const SERVER = `http://${LAPTOP_IP}:8080`;
+// ────────────────────────────────────────────────────────────────────────────
+
+// Live clock
+function updateClock() {
+  const now  = new Date();
+  const time = now.toLocaleTimeString('en-MY', { hour12: false });
+  const date = now.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('clock').textContent    = time;
+  document.getElementById('date-str').textContent = date;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Toast
+let toastTimer;
+function showToast(msg, sub, type) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent  = msg;
+  document.getElementById('toast-sub').textContent  = sub || '';
+  document.getElementById('toast-icon').textContent = type === 'success' ? '✓' : '✕';
+  toast.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 3500);
+}
+
+// History
+const history_items = [];
+function addHistory(action) {
+  const now  = new Date();
+  const time = now.toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: true });
+  history_items.unshift({ action, time });
+
+  const list = document.getElementById('history-list');
+  list.innerHTML = history_items.slice(0, 4).map(h => `
+    <div class="history-item">
+      <div class="h-dot ${h.action === 'Clock In' ? 'in' : 'out'}"></div>
+      <div class="h-action ${h.action === 'Clock In' ? 'in' : 'out'}">${h.action}</div>
+      <div class="h-time">${h.time}</div>
+    </div>
+  `).join('');
+}
+
+// Send mode to Python server
+async function sendMode(mode) {
+  const btnId = mode === 'Clock In' ? 'btn-in' : 'btn-out';
+  const btn   = document.getElementById(btnId);
+
+  // Loading state
+  const original = btn.innerHTML;
+  btn.classList.add('btn-loading');
+  btn.innerHTML = `<div class="btn-icon"><div class="spinner-inline"></div></div>
+    <div class="btn-text"><div class="action-name">${mode}</div><div class="action-hint">Sending…</div></div>`;
+
+  try {
+    const res = await fetch(`${SERVER}/set?mode=${encodeURIComponent(mode)}`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (res.ok) {
+      addHistory(mode);
+      showToast(
+        `${mode} registered!`,
+        'Now look at the camera to scan your face.',
+        'success'
+      );
+    } else {
+      showToast('Server error', 'Please try again.', 'error');
+    }
+  } catch (e) {
+    showToast(
+      'Cannot reach server',
+      `Make sure recognition_face.py is running on ${LAPTOP_IP}`,
+      'error'
+    );
+  } finally {
+    btn.classList.remove('btn-loading');
+    btn.innerHTML = original;
+  }
+}
+</script>
+</body>
+</html>
